@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 
 import { findLocationClaims } from './build.js';
 import { REVIEWS } from '../reviews.js';
+import { EDINBURGH_PATH } from '../site.config.js';
 
 const ZOE = REVIEWS.find((review) => review.id === 'zoe');
 
@@ -38,6 +39,17 @@ test('a place name outside the quote still fails, on a page carrying a review', 
     `<blockquote><p>${ZOE.text}</p></blockquote>` +
     '<p>Picsel is based in Edinburgh.</p>';
   assert.equal(findLocationClaims(html, '/test/').length > 0, true);
+});
+
+test('the Edinburgh page may name Edinburgh and no other place', () => {
+  assert.deepEqual(findLocationClaims('<p>I live in Edinburgh.</p>', EDINBURGH_PATH), []);
+  assert.equal(findLocationClaims('<p>We cover Cornwall.</p>', EDINBURGH_PATH).length > 0, true);
+});
+
+test('a link to the Edinburgh page may name it, the copy around it may not', () => {
+  const link = `<a class="x" href="${EDINBURGH_PATH}">Edinburgh</a>`;
+  assert.deepEqual(findLocationClaims(`<li>${link}</li>`, '/test/'), []);
+  assert.equal(findLocationClaims(`<p>Edinburgh ${link}</p>`, '/test/').length > 0, true);
 });
 
 test('an altered quote loses its exemption', () => {

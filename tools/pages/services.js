@@ -821,12 +821,16 @@ ${renderPlanCards()}
    rule, then the detail. What a guide does not have is the button, and this is
    a page whose job is to convert, so there is one near the top and the contact
    band at the bottom. */
-function renderService(service) {
-  const path = `/services/${service.slug}/`;
+/* Exported for edinburgh.js, which is this page aimed at one city. The fields
+   it sets that no service does (path, trail, h1, ctaLabel, ctaPhone, reviews,
+   reviewsHeading, contact, areaServed) all fall back to what a service page
+   has always rendered. */
+export function renderService(service) {
+  const path = service.path || `/services/${service.slug}/`;
 
   /* One array, handed to the visible nav and to the JSON-LD below, so a
      reader and a crawler always see the same three-step hierarchy. */
-  const trail = [
+  const trail = service.trail || [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services/' },
     { name: service.title, path },
@@ -845,14 +849,14 @@ function renderService(service) {
      name would be worse than one honest, reused sentence. The homepage's "What
      people say" stays there — this page is narrower than that, about the one
      thing being sold here, so it gets its own words. */
-  const reviews = reviewsForService(service.slug);
+  const reviews = service.reviews || reviewsForService(service.slug);
   const reviewsSection = renderReviews({
     reviews,
-    heading: 'What clients say about this service',
+    heading: service.reviewsHeading || 'What clients say about this service',
     headingId: `${service.slug}-reviews-heading`,
   });
 
-  const faqs = `        <section class="service__faq" aria-labelledby="${escapeHtml(service.slug)}-faq">
+  const faqs = !service.faqs.length ? '' : `        <section class="service__faq" aria-labelledby="${escapeHtml(service.slug)}-faq">
 ${renderFaq({
   faqs: service.faqs,
   /* Namespaced by slug. Every service page carries exactly one of these, but a
@@ -864,16 +868,22 @@ ${renderFaq({
 })}
         </section>`;
 
+  /* The same button and number pair the homepage opens with. */
+  const phone = service.ctaPhone
+    ? `
+          <a class="intro__phone" href="${escapeHtml(SITE.contact.phoneHref)}">${escapeHtml(SITE.contact.phoneDisplay)}</a>`
+    : '';
+
   const content = `${renderBreadcrumbs(trail)}
 
     <article class="section service">
       <div class="wrap service__inner">
-        <h1 class="service__title">${escapeHtml(service.title)}</h1>
+        <h1 class="service__title">${escapeHtml(service.h1 || service.title)}</h1>
 
         <p class="service__answer">${escapeHtml(service.lead)}</p>
 
-        <p class="service__cta">
-          <a class="btn btn--primary" href="/contact/#enquiry">Ask about this</a>
+        <p class="service__cta${service.ctaPhone ? ' intro__actions' : ''}">
+          <a class="btn btn--primary" href="/contact/#enquiry">${escapeHtml(service.ctaLabel || 'Ask about this')}</a>${phone}
         </p>
 
 ${service.sections.map(renderSection).join('\n\n')}
@@ -910,22 +920,26 @@ ${faqs}
       {
         '@type': 'Service',
         '@id': `${absoluteUrl(path)}#service`,
-        name: service.title,
+        name: service.h1 || service.title,
         description: service.description,
         provider: { '@id': ORG_ID },
         serviceType: service.serviceType,
-        areaServed: { '@type': 'Country', name: SITE.areaServed },
+        areaServed: service.areaServed || { '@type': 'Country', name: SITE.areaServed },
         ...(service.offers ? { offers: service.offers } : {}),
       },
-      {
-        '@type': 'FAQPage',
-        '@id': `${absoluteUrl(path)}#faq`,
-        mainEntity: service.faqs.map(({ q, a }) => ({
-          '@type': 'Question',
-          name: q,
-          acceptedAnswer: { '@type': 'Answer', text: a },
-        })),
-      },
+      ...(service.faqs.length
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${absoluteUrl(path)}#faq`,
+              mainEntity: service.faqs.map(({ q, a }) => ({
+                '@type': 'Question',
+                name: q,
+                acceptedAnswer: { '@type': 'Answer', text: a },
+              })),
+            },
+          ]
+        : []),
       breadcrumbs(trail),
     ],
     /* Same ordering rule as the homepage's REVIEWS_SECTION: the last thing
@@ -940,6 +954,7 @@ ${faqs}
       renderContactBand({
         heading: 'Ready to get on with it?',
         body: 'Ring and describe what you do and what you want it to bring you. We&rsquo;ll tell you which of these fits and what it would cost, in plain English.',
+        ...service.contact,
       }),
     ]
       .filter(Boolean)

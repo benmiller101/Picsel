@@ -34,6 +34,11 @@
    while this is true they agree and nothing needs doing. */
 export const SHOW_PRICING = true;
 
+/* The one page that names a city. Kept here because the footer links to it, the
+   page is built at it and the build check makes its exception for it, and those
+   three have to be the same address. */
+export const EDINBURGH_PATH = '/websites-for-tradesmen-edinburgh/';
+
 export const SITE = {
   name: 'Picsel',
   tagline: 'Design Studio',
@@ -72,7 +77,10 @@ export const SITE = {
 
      Client locations are a different thing entirely and they stay. A case study
      saying a builder works in Hayle is a fact about that builder, and
-     projects.js is where those live. This value describes PICSEL. */
+     projects.js is where those live. This value describes PICSEL.
+
+     Ben has since moved, and there is now one page for Edinburgh trades at
+     EDINBURGH_PATH. It is a page for one city, not a new answer to this. */
   areaServed: 'United Kingdom',
 
   /* One sentence describing the studio, used in the Organization schema and in
@@ -280,6 +288,7 @@ export const SITE = {
        money pages, so they are also linked from /prices, from every guide that
        matches one, and from the footer on every page of the site. */
     { label: 'Services', href: '/services/' },
+    { label: 'Edinburgh', href: EDINBURGH_PATH },
     { label: 'Guides', href: '/guides/' },
     { label: 'Blog', href: '/blog/' },
     { label: 'Work', href: '/work/' },

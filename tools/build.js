@@ -18,7 +18,9 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { SITE, SHOW_PRICING, ROBOTS, absoluteUrl, REVIEWS_URL_IS_PLACEHOLDER } from '../site.config.js';
+import {
+  SITE, SHOW_PRICING, ROBOTS, EDINBURGH_PATH, absoluteUrl, REVIEWS_URL_IS_PLACEHOLDER,
+} from '../site.config.js';
 import { PROJECTS } from '../projects.js';
 import { REVIEWS } from '../reviews.js';
 import { PLANS, BUILD_FEE, BUILD_LINE, money } from '../pricing.js';
@@ -29,6 +31,7 @@ import { WORK_PAGE } from './pages/work.js';
 import { PROJECT_PAGES } from './pages/project.js';
 import { PRICES_PAGE } from './pages/prices.js';
 import { SERVICES_INDEX_PAGE, SERVICE_PAGES } from './pages/services.js';
+import { EDINBURGH_PAGE } from './pages/edinburgh.js';
 import { GUIDES_INDEX_PAGE, GUIDE_PAGES } from './pages/guides.js';
 import { BLOG_INDEX_PAGE, BLOG_PAGES } from './pages/blog.js';
 import { CONTACT_PAGE, CONTACT_SENT_PAGE } from './pages/contact.js';
@@ -101,6 +104,7 @@ const PAGES = [
      section 2 asks for and the order this list should read in. */
   SERVICES_INDEX_PAGE,
   ...SERVICE_PAGES,
+  EDINBURGH_PAGE,
   /* /prices exists in source and is not built while SHOW_PRICING is off, so it
      leaves the sitemap and llms.txt in the same run rather than lingering as a
      listed route that 404s. _redirects sends the old address to /contact. */
@@ -445,6 +449,16 @@ const CLIENT_TERMS = [
 ];
 const STUDIO_TERMS = ['based in', 'local to', 'near you', 'in your area'];
 
+/* The pages allowed to name a place, and the one word each is let off. Ben
+   moved to Edinburgh and wanted a page for the trades there, so that page can
+   say so. Everything else on the lists above still fails on it, and Edinburgh
+   still fails everywhere else.
+
+   A link TO one of these pages may name the place too, because a link that
+   could not say where it goes would be useless. That covers the anchor and
+   nothing around it. */
+const AREA_PAGES = new Map([[EDINBURGH_PATH, 'edinburgh']]);
+
 export function findLocationClaims(html, path) {
   /* Every string a project contributes to the page, in both the raw and the
      HTML-escaped form, since the same blurb appears escaped in the body and
@@ -460,6 +474,11 @@ export function findLocationClaims(html, path) {
               page's meta description is derived from the first sentence rather
               than copied from the blurb entire. */
   let remaining = html;
+
+  for (const areaPath of AREA_PAGES.keys()) {
+    const link = new RegExp(`<a\\b[^>]*href="${areaPath}"[^>]*>[^<]*</a>`, 'g');
+    remaining = remaining.replace(link, ' ');
+  }
 
   /* Reviews first, because they are the longest strings on the page and the
      loop below depends on removing big strings while they are intact.
@@ -558,6 +577,7 @@ export function findLocationClaims(html, path) {
 
   const errors = [];
   for (const term of [...CLIENT_TERMS, ...STUDIO_TERMS]) {
+    if (term === AREA_PAGES.get(path)) continue;
     if (new RegExp(`\\b${term}\\b`, 'i').test(remaining)) {
       errors.push(
         `${path} claims a location for Picsel: "${term}". The studio is UK-wide and names no ` +
