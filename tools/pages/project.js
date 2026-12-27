@@ -16,7 +16,8 @@ import { reviewsForProject } from '../../reviews.js';
 import { escapeHtml, rollLabel } from '../templates/page.js';
 import { SHOT_SIZES, shotSrcset, mockupSrcset } from '../templates/images.js';
 import { ORG_ID, breadcrumbs } from '../templates/schema.js';
-import { absoluteUrl } from '../../site.config.js';
+import { SHOW_PRICING, absoluteUrl } from '../../site.config.js';
+import { PLANS, BUILD_FEE, money } from '../../pricing.js';
 import { renderContactBand } from '../partials/contact-band.js';
 import { renderBreadcrumbs } from '../partials/breadcrumbs.js';
 import { renderReviews } from '../partials/reviews.js';
@@ -162,6 +163,15 @@ ${items}
             </div>`;
 }
 
+/* The next step, beside the work rather than under it. In the last quarter of
+   2026 these pages took thirteen of the site's nineteen clicks from Google, so
+   for most people arriving that way this is the front door, and the only thing
+   on it about buying was at the very bottom. The closing band still asks for
+   the call; this gives the price to somebody who is not ready to make one. */
+const OWN_SITE = SHOW_PRICING
+  ? `            <p class="project__related">Want a site like this? ${money(BUILD_FEE)} to build, then from ${money(PLANS[0].monthly)} a month. <a href="/prices/">See what you get for it</a>.</p>`
+  : '            <p class="project__related">Want a site like this? <a href="/contact/#enquiry">Tell us what you do</a> and we&rsquo;ll give you a price.</p>';
+
 /* Previous and next wrap around the list, so neither link is ever dead. The
    labels carry the project NAME rather than saying "Previous" and "Next" on
    their own: a link that only says "Next" tells a screen-reader user, and
@@ -267,6 +277,8 @@ ${renderTags(project)}
               Visit the live site
             </a>
             <p class="project__host">Opens ${escapeHtml(host)} in a new tab</p>
+
+${OWN_SITE}
           </div>
 
 ${renderMobileShot(project)}

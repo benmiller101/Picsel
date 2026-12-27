@@ -27,6 +27,15 @@ import { renderService } from './services.js';
 
 const [ONLINE, MANAGED, LOCAL] = PLANS;
 
+/* Two years, build included, against the low-fee, higher-monthly way of selling
+   the same thing. Nobody is named, because a competitor's price is theirs to
+   change. £99 and £45 is a real Edinburgh offer, checked on 27 December 2026.
+
+   THE LAST SENTENCE OF THE COMPARISON IS NOT OPTIONAL. That offer includes
+   small changes and Online does not, and on Managed, which does, Picsel is the
+   dearer of the two. Without it the comparison is not a fair one. */
+const twoYears = (build, monthly) => money(build + monthly * 24);
+
 const price = (plan) => (SHOW_PRICING ? `, ${money(plan.monthly)}` : '');
 
 export const EDINBURGH_PAGE = renderService({
@@ -108,6 +117,21 @@ export const EDINBURGH_PAGE = renderService({
             : ''),
       ],
     },
+    ...(SHOW_PRICING
+      ? [
+          {
+            h2: 'What it costs over two years',
+            layout: 'split',
+            paragraphs: [
+              `On Online, ${twoYears(BUILD_FEE, ONLINE.monthly)}. That's the build and every ` +
+                `month after it. On Managed it's ${twoYears(BUILD_FEE, MANAGED.monthly)}.`,
+              `A site at ${money(99)} up front and ${money(45)} a month looks cheaper and comes ` +
+                `to ${twoYears(99, 45)}. Some of those include small changes and Online doesn't, ` +
+                "so check what you're getting before you pick.",
+            ],
+          },
+        ]
+      : []),
     {
       h2: 'How it works',
       layout: 'split',
